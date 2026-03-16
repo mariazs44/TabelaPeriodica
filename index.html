@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tabela Periódica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+
+      --alcalino:         #eb84c9;
+      --alcalino-t:       #fc92be;
+      --alcalino-terroso: #db66d0;
+      --alcalino-terroso-t: #fb923c;
+      --transicao:        #b849a9;
+      --transicao-t:      #be5bae;
+      --lantanideo:       #e45cf6;
+      --lantanideo-t:     #a78bfa;
+      --actinideo:        #ec4899;
+      --actinideo-t:      #f472b6;
+      --pos-transicao:    #8d377f;
+      --pos-transicao-t:  #22d3ee;
+      --semimetal:        #6b2a66;
+      --semimetal-t:      #9934d3;
+      --nao-metal:        #6c3472;
+      --nao-metal-t:      #a3e635;
+      --halogenio:        #6c477a;
+      --halogenio-t:      #fbbf24;
+      --gas-nobre:        #46225e;
+      --gas-nobre-t:      #818cf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 28px;
+      position: relative;
+    }
+    h1::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--transicao), var(--gas-nobre));
+      margin: 8px auto 0;
+      border-radius: 2px;
+    }
+
+    .wrapper {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 3px;
+      margin: 0 auto;
+    }
+
+    td {
+      width: 58px;
+      height: 58px;
+      border-radius: 5px;
+      font-size: 0.52rem;
+      text-align: center;
+      vertical-align: middle;
+      padding: 2px 1px 3px;
+      position: relative;
+      cursor: default;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      line-height: 1.2;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #fff;
+      display: table-cell;
+    }
+
+    td:not(.empty):not(.spacer):hover {
+      transform: scale(1.18) translateY(-2px);
+      z-index: 10;
+      filter: brightness(1.25);
+      box-shadow: 0 0 16px 4px rgba(255,255,255,0.12);
+    }
+
+    td .numero {
+      display: block;
+      font-size: 0.55rem;
+      font-family: 'Share Tech Mono', monospace;
+      opacity: 0.75;
+      line-height: 1;
+      margin-bottom: 1px;
+    }
+
+    td .simbolo {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    td.empty { background: transparent !important; cursor: default; }
+    td.empty:hover { transform: none; box-shadow: none; filter: none; }
+
+    tr.spacer td { height: 10px; }
+
+    /* Element type colors */
+    .alcalino         { background: var(--alcalino); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .alcalino-terroso { background: var(--alcalino-terroso); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .transicao        { background: var(--transicao); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .lantanideo       { background: var(--lantanideo); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .actinideo        { background: var(--actinideo); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .pos-transicao    { background: var(--pos-transicao); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .semimetal        { background: var(--semimetal); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .nao-metal        { background: var(--nao-metal); color: #1a2e05; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .halogenio        { background: var(--halogenio); color: #1c1100; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .gas-nobre        { background: var(--gas-nobre); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+
+    .nao-metal .numero, .halogenio .numero { opacity: 0.7; }
+
+    /* Lanthanide/Actinide placeholder cells */
+    td.lantanideo.placeholder,
+    td.actinideo.placeholder {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      opacity: 0.85;
+    }
+
+    /* Legend */
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      justify-content: center;
+      margin-top: 28px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      max-width: 860px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .cor-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .cor-box.alcalino         { background: var(--alcalino); }
+    .cor-box.alcalino-terroso { background: var(--alcalino-terroso); }
+    .cor-box.transicao        { background: var(--transicao); }
+    .cor-box.lantanideo       { background: var(--lantanideo); }
+    .cor-box.actinideo        { background: var(--actinideo); }
+    .cor-box.pos-transicao    { background: var(--pos-transicao); }
+    .cor-box.semimetal        { background: var(--semimetal); }
+    .cor-box.nao-metal        { background: var(--nao-metal); }
+    .cor-box.halogenio        { background: var(--halogenio); }
+    .cor-box.gas-nobre        { background: var(--gas-nobre); }
+
+    /* Tooltip */
+    td[data-name]:not(.empty):hover::after {
+      content: attr(data-name);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 0.72rem;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 100;
+      border: 1px solid rgba(255,255,255,0.08);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Tabela Periódica</h1>
+
+<div class="wrapper">
+<table>
+  <tr>
+    <td class="nao-metal" data-name="Hidrogênio"><span class="numero">1</span><span class="simbolo">H</span>Hidrogênio</td>
+    <td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td>
+    <td class="gas-nobre" data-name="Hélio"><span class="numero">2</span><span class="simbolo">He</span>Hélio</td>
+  </tr>
+  <tr>
+    <td class="alcalino" data-name="Lítio"><span class="numero">3</span><span class="simbolo">Li</span>Lítio</td>
+    <td class="alcalino-terroso" data-name="Berílio"><span class="numero">4</span><span class="simbolo">Be</span>Berílio</td>
+    <td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td>
+    <td class="semimetal" data-name="Boro"><span class="numero">5</span><span class="simbolo">B</span>Boro</td>
+    <td class="nao-metal" data-name="Carbono"><span class="numero">6</span><span class="simbolo">C</span>Carbono</td>
+    <td class="nao-metal" data-name="Nitrogênio"><span class="numero">7</span><span class="simbolo">N</span>Nitrogênio</td>
+    <td class="nao-metal" data-name="Oxigênio"><span class="numero">8</span><span class="simbolo">O</span>Oxigênio</td>
+    <td class="halogenio" data-name="Flúor"><span class="numero">9</span><span class="simbolo">F</span>Flúor</td>
+    <td class="gas-nobre" data-name="Neônio"><span class="numero">10</span><span class="simbolo">Ne</span>Neônio</td>
+  </tr>
+  <tr>
+    <td class="alcalino" data-name="Sódio"><span class="numero">11</span><span class="simbolo">Na</span>Sódio</td>
+    <td class="alcalino-terroso" data-name="Magnésio"><span class="numero">12</span><span class="simbolo">Mg</span>Magnésio</td>
+    <td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td>
+    <td class="pos-transicao" data-name="Alumínio"><span class="numero">13</span><span class="simbolo">Al</span>Alumínio</td>
+    <td class="semimetal" data-name="Silício"><span class="numero">14</span><span class="simbolo">Si</span>Silício</td>
+    <td class="nao-metal" data-name="Fósforo"><span class="numero">15</span><span class="simbolo">P</span>Fósforo</td>
+    <td class="nao-metal" data-name="Enxofre"><span class="numero">16</span><span class="simbolo">S</span>Enxofre</td>
+    <td class="halogenio" data-name="Cloro"><span class="numero">17</span><span class="simbolo">Cl</span>Cloro</td>
+    <td class="gas-nobre" data-name="Argônio"><span class="numero">18</span><span class="simbolo">Ar</span>Argônio</td>
+  </tr>
+  <tr>
+    <td class="alcalino" data-name="Potássio"><span class="numero">19</span><span class="simbolo">K</span>Potássio</td>
+    <td class="alcalino-terroso" data-name="Cálcio"><span class="numero">20</span><span class="simbolo">Ca</span>Cálcio</td>
+    <td class="transicao" data-name="Escândio"><span class="numero">21</span><span class="simbolo">Sc</span>Escândio</td>
+    <td class="transicao" data-name="Titânio"><span class="numero">22</span><span class="simbolo">Ti</span>Titânio</td>
+    <td class="transicao" data-name="Vanádio"><span class="numero">23</span><span class="simbolo">V</span>Vanádio</td>
+    <td class="transicao" data-name="Cromo"><span class="numero">24</span><span class="simbolo">Cr</span>Cromo</td>
+    <td class="transicao" data-name="Manganês"><span class="numero">25</span><span class="simbolo">Mn</span>Manganês</td>
+    <td class="transicao" data-name="Ferro"><span class="numero">26</span><span class="simbolo">Fe</span>Ferro</td>
+    <td class="transicao" data-name="Cobalto"><span class="numero">27</span><span class="simbolo">Co</span>Cobalto</td>
+    <td class="transicao" data-name="Níquel"><span class="numero">28</span><span class="simbolo">Ni</span>Níquel</td>
+    <td class="transicao" data-name="Cobre"><span class="numero">29</span><span class="simbolo">Cu</span>Cobre</td>
+    <td class="transicao" data-name="Zinco"><span class="numero">30</span><span class="simbolo">Zn</span>Zinco</td>
+    <td class="pos-transicao" data-name="Gálio"><span class="numero">31</span><span class="simbolo">Ga</span>Gálio</td>
+    <td class="semimetal" data-name="Germânio"><span class="numero">32</span><span class="simbolo">Ge</span>Germânio</td>
+    <td class="semimetal" data-name="Arsênio"><span class="numero">33</span><span class="simbolo">As</span>Arsênio</td>
+    <td class="nao-metal" data-name="Selênio"><span class="numero">34</span><span class="simbolo">Se</span>Selênio</td>
+    <td class="halogenio" data-name="Bromo"><span class="numero">35</span><span class="simbolo">Br</span>Bromo</td>
+    <td class="gas-nobre" data-name="Criptônio"><span class="numero">36</span><span class="simbolo">Kr</span>Criptônio</td>
+  </tr>
+  <tr>
+    <td class="alcalino" data-name="Rubídio"><span class="numero">37</span><span class="simbolo">Rb</span>Rubídio</td>
+    <td class="alcalino-terroso" data-name="Estrôncio"><span class="numero">38</span><span class="simbolo">Sr</span>Estrôncio</td>
+    <td class="transicao" data-name="Ítrio"><span class="numero">39</span><span class="simbolo">Y</span>Ítrio</td>
+    <td class="transicao" data-name="Zircônio"><span class="numero">40</span><span class="simbolo">Zr</span>Zircônio</td>
+    <td class="transicao" data-name="Nióbio"><span class="numero">41</span><span class="simbolo">Nb</span>Nióbio</td>
+    <td class="transicao" data-name="Molibdênio"><span class="numero">42</span><span class="simbolo">Mo</span>Molibdênio</td>
+    <td class="transicao" data-name="Tecnécio"><span class="numero">43</span><span class="simbolo">Tc</span>Tecnécio</td>
+    <td class="transicao" data-name="Rutênio"><span class="numero">44</span><span class="simbolo">Ru</span>Rutênio</td>
+    <td class="transicao" data-name="Ródio"><span class="numero">45</span><span class="simbolo">Rh</span>Ródio</td>
+    <td class="transicao" data-name="Paládio"><span class="numero">46</span><span class="simbolo">Pd</span>Paládio</td>
+    <td class="transicao" data-name="Prata"><span class="numero">47</span><span class="simbolo">Ag</span>Prata</td>
+    <td class="transicao" data-name="Cádmio"><span class="numero">48</span><span class="simbolo">Cd</span>Cádmio</td>
+    <td class="pos-transicao" data-name="Índio"><span class="numero">49</span><span class="simbolo">In</span>Índio</td>
+    <td class="pos-transicao" data-name="Estanho"><span class="numero">50</span><span class="simbolo">Sn</span>Estanho</td>
+    <td class="semimetal" data-name="Antimônio"><span class="numero">51</span><span class="simbolo">Sb</span>Antimônio</td>
+    <td class="semimetal" data-name="Telúrio"><span class="numero">52</span><span class="simbolo">Te</span>Telúrio</td>
+    <td class="halogenio" data-name="Iodo"><span class="numero">53</span><span class="simbolo">I</span>Iodo</td>
+    <td class="gas-nobre" data-name="Xenônio"><span class="numero">54</span><span class="simbolo">Xe</span>Xenônio</td>
+  </tr>
+  <tr>
+    <td class="alcalino" data-name="Césio"><span class="numero">55</span><span class="simbolo">Cs</span>Césio</td>
+    <td class="alcalino-terroso" data-name="Bário"><span class="numero">56</span><span class="simbolo">Ba</span>Bário</td>
+    <td class="lantanideo placeholder">57–71</td>
+    <td class="transicao" data-name="Háfnio"><span class="numero">72</span><span class="simbolo">Hf</span>Háfnio</td>
+    <td class="transicao" data-name="Tântalo"><span class="numero">73</span><span class="simbolo">Ta</span>Tântalo</td>
+    <td class="transicao" data-name="Tungstênio"><span class="numero">74</span><span class="simbolo">W</span>Tungstênio</td>
+    <td class="transicao" data-name="Rênio"><span class="numero">75</span><span class="simbolo">Re</span>Rênio</td>
+    <td class="transicao" data-name="Ósmio"><span class="numero">76</span><span class="simbolo">Os</span>Ósmio</td>
+    <td class="transicao" data-name="Irídio"><span class="numero">77</span><span class="simbolo">Ir</span>Irídio</td>
+    <td class="transicao" data-name="Platina"><span class="numero">78</span><span class="simbolo">Pt</span>Platina</td>
+    <td class="transicao" data-name="Ouro"><span class="numero">79</span><span class="simbolo">Au</span>Ouro</td>
+    <td class="transicao" data-name="Mercúrio"><span class="numero">80</span><span class="simbolo">Hg</span>Mercúrio</td>
+    <td class="pos-transicao" data-name="Tálio"><span class="numero">81</span><span class="simbolo">Tl</span>Tálio</td>
+    <td class="pos-transicao" data-name="Chumbo"><span class="numero">82</span><span class="simbolo">Pb</span>Chumbo</td>
+    <td class="pos-transicao" data-name="Bismuto"><span class="numero">83</span><span class="simbolo">Bi</span>Bismuto</td>
+    <td class="pos-transicao" data-name="Polônio"><span class="numero">84</span><span class="simbolo">Po</span>Polônio</td>
+    <td class="halogenio" data-name="Astato"><span class="numero">85</span><span class="simbolo">At</span>Astato</td>
+    <td class="gas-nobre" data-name="Radônio"><span class="numero">86</span><span class="simbolo">Rn</span>Radônio</td>
+  </tr>
+  <tr>
+    <td class="alcalino" data-name="Frâncio"><span class="numero">87</span><span class="simbolo">Fr</span>Frâncio</td>
+    <td class="alcalino-terroso" data-name="Rádio"><span class="numero">88</span><span class="simbolo">Ra</span>Rádio</td>
+    <td class="actinideo placeholder">89–103</td>
+    <td class="transicao" data-name="Rutherfórdio"><span class="numero">104</span><span class="simbolo">Rf</span>Rutherfórdio</td>
+    <td class="transicao" data-name="Dúbnio"><span class="numero">105</span><span class="simbolo">Db</span>Dúbnio</td>
+    <td class="transicao" data-name="Seabórgio"><span class="numero">106</span><span class="simbolo">Sg</span>Seabórgio</td>
+    <td class="transicao" data-name="Bório"><span class="numero">107</span><span class="simbolo">Bh</span>Bório</td>
+    <td class="transicao" data-name="Hássio"><span class="numero">108</span><span class="simbolo">Hs</span>Hássio</td>
+    <td class="transicao" data-name="Meitnério"><span class="numero">109</span><span class="simbolo">Mt</span>Meitnério</td>
+    <td class="transicao" data-name="Darmstádio"><span class="numero">110</span><span class="simbolo">Ds</span>Darmstádio</td>
+    <td class="transicao" data-name="Roentgênio"><span class="numero">111</span><span class="simbolo">Rg</span>Roentgênio</td>
+    <td class="transicao" data-name="Copernício"><span class="numero">112</span><span class="simbolo">Cn</span>Copernício</td>
+    <td class="pos-transicao" data-name="Niônio"><span class="numero">113</span><span class="simbolo">Nh</span>Niônio</td>
+    <td class="pos-transicao" data-name="Fleróvio"><span class="numero">114</span><span class="simbolo">Fl</span>Fleróvio</td>
+    <td class="pos-transicao" data-name="Moscóvio"><span class="numero">115</span><span class="simbolo">Mc</span>Moscóvio</td>
+    <td class="pos-transicao" data-name="Livermório"><span class="numero">116</span><span class="simbolo">Lv</span>Livermório</td>
+    <td class="halogenio" data-name="Tennesso"><span class="numero">117</span><span class="simbolo">Ts</span>Tennesso</td>
+    <td class="gas-nobre" data-name="Oganésson"><span class="numero">118</span><span class="simbolo">Og</span>Oganésson</td>
+  </tr>
+
+  <tr class="spacer"><td colspan="18" class="empty"></td></tr>
+
+  <tr>
+    <td class="empty"></td><td class="empty"></td><td class="empty"></td>
+    <td class="lantanideo" data-name="Lantânio"><span class="numero">57</span><span class="simbolo">La</span>Lantânio</td>
+    <td class="lantanideo" data-name="Cério"><span class="numero">58</span><span class="simbolo">Ce</span>Cério</td>
+    <td class="lantanideo" data-name="Praseodímio"><span class="numero">59</span><span class="simbolo">Pr</span>Praseodímio</td>
+    <td class="lantanideo" data-name="Neodímio"><span class="numero">60</span><span class="simbolo">Nd</span>Neodímio</td>
+    <td class="lantanideo" data-name="Promécio"><span class="numero">61</span><span class="simbolo">Pm</span>Promécio</td>
+    <td class="lantanideo" data-name="Samário"><span class="numero">62</span><span class="simbolo">Sm</span>Samário</td>
+    <td class="lantanideo" data-name="Európio"><span class="numero">63</span><span class="simbolo">Eu</span>Európio</td>
+    <td class="lantanideo" data-name="Gadolínio"><span class="numero">64</span><span class="simbolo">Gd</span>Gadolínio</td>
+    <td class="lantanideo" data-name="Térbio"><span class="numero">65</span><span class="simbolo">Tb</span>Térbio</td>
+    <td class="lantanideo" data-name="Disprósio"><span class="numero">66</span><span class="simbolo">Dy</span>Disprósio</td>
+    <td class="lantanideo" data-name="Hólmio"><span class="numero">67</span><span class="simbolo">Ho</span>Hólmio</td>
+    <td class="lantanideo" data-name="Érbio"><span class="numero">68</span><span class="simbolo">Er</span>Érbio</td>
+    <td class="lantanideo" data-name="Túlio"><span class="numero">69</span><span class="simbolo">Tm</span>Túlio</td>
+    <td class="lantanideo" data-name="Itérbio"><span class="numero">70</span><span class="simbolo">Yb</span>Itérbio</td>
+    <td class="lantanideo" data-name="Lutécio"><span class="numero">71</span><span class="simbolo">Lu</span>Lutécio</td>
+    <td class="empty"></td>
+  </tr>
+  <tr>
+    <td class="empty"></td><td class="empty"></td><td class="empty"></td>
+    <td class="actinideo" data-name="Actínio"><span class="numero">89</span><span class="simbolo">Ac</span>Actínio</td>
+    <td class="actinideo" data-name="Tório"><span class="numero">90</span><span class="simbolo">Th</span>Tório</td>
+    <td class="actinideo" data-name="Protactínio"><span class="numero">91</span><span class="simbolo">Pa</span>Protactínio</td>
+    <td class="actinideo" data-name="Urânio"><span class="numero">92</span><span class="simbolo">U</span>Urânio</td>
+    <td class="actinideo" data-name="Netúnio"><span class="numero">93</span><span class="simbolo">Np</span>Netúnio</td>
+    <td class="actinideo" data-name="Plutônio"><span class="numero">94</span><span class="simbolo">Pu</span>Plutônio</td>
+    <td class="actinideo" data-name="Amerício"><span class="numero">95</span><span class="simbolo">Am</span>Amerício</td>
+    <td class="actinideo" data-name="Cúrio"><span class="numero">96</span><span class="simbolo">Cm</span>Cúrio</td>
+    <td class="actinideo" data-name="Berquélio"><span class="numero">97</span><span class="simbolo">Bk</span>Berquélio</td>
+    <td class="actinideo" data-name="Califórnio"><span class="numero">98</span><span class="simbolo">Cf</span>Califórnio</td>
+    <td class="actinideo" data-name="Einstênio"><span class="numero">99</span><span class="simbolo">Es</span>Einstênio</td>
+    <td class="actinideo" data-name="Férmio"><span class="numero">100</span><span class="simbolo">Fm</span>Férmio</td>
+    <td class="actinideo" data-name="Mendelévio"><span class="numero">101</span><span class="simbolo">Md</span>Mendelévio</td>
+    <td class="actinideo" data-name="Nobélio"><span class="numero">102</span><span class="simbolo">No</span>Nobélio</td>
+    <td class="actinideo" data-name="Laurêncio"><span class="numero">103</span><span class="simbolo">Lr</span>Laurêncio</td>
+    <td class="empty"></td>
+  </tr>
+</table>
+</div>
+
+<div class="legenda">
+  <div class="legenda-item"><div class="cor-box alcalino"></div>Metais Alcalinos</div>
+  <div class="legenda-item"><div class="cor-box alcalino-terroso"></div>Alcalino-terrosos</div>
+  <div class="legenda-item"><div class="cor-box transicao"></div>Metais de Transição</div>
+  <div class="legenda-item"><div class="cor-box lantanideo"></div>Lantanídeos</div>
+  <div class="legenda-item"><div class="cor-box actinideo"></div>Actinídeos</div>
+  <div class="legenda-item"><div class="cor-box pos-transicao"></div>Outros metais</div>
+  <div class="legenda-item"><div class="cor-box semimetal"></div>Semimetais</div>
+  <div class="legenda-item"><div class="cor-box nao-metal"></div>Não-metais</div>
+  <div class="legenda-item"><div class="cor-box halogenio"></div>Halogênios</div>
+  <div class="legenda-item"><div class="cor-box gas-nobre"></div>Gases Nobres</div>
+</div>
+
+</body>
+</html>
